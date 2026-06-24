@@ -1,0 +1,25 @@
+# Ambientes Virtuais (Pasta onde ficam as bibliotecas instaladas)
+venv/
+.venv/
+env/
+bin/
+lib/
+
+# Cache do Python (Arquivos compilados que não devem ir para o Git)
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Variáveis de Ambiente e Credenciais (Muito importante para Segurança!)
+.env
+*.session
+config.ini
+secrets.json
+
+# Pastas de IDEs (VS Code, PyCharm)
+.vscode/
+.idea/
+
+# Logs e arquivos temporários
+*.log
+*.tmp
