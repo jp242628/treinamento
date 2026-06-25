@@ -42,6 +42,4 @@ for palavra, tag in resultado_final:
     print(f"{palavra.ljust(20)} -> {tag}")
 
 # Nota: Como é um DefaultTagger, ele vai chutar que todas as palavras do 
-# título do seu artigo são Substantivos ('N'). No tutorial avançado, 
-# treinaríamos taggers com Bigramas para ele saber a diferença entre o que é 
-# preposição ('de', 'com') e o que é substantivo.
+# título do seu artigo são Substantivos ('N').

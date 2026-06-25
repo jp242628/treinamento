@@ -1,7 +1,6 @@
 -- =============================================================================
 -- SCRIPT: Implementação de Full-Text Search (FTS) na tabela 'producoes'
 -- OBJETIVO: Otimizar buscas textuais nos títulos dos artigos
--- AUTOR: DBA Especialista PostgreSQL
 -- =============================================================================
 
 -- PASSO 1: Adicionar a coluna tsvector
