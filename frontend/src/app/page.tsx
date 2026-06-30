@@ -206,7 +206,7 @@ export default function Home() {
                                             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
                                                 <p><span className="font-medium text-slate-700">Qualis:</span> {artigo.qualis || 'N/A'}</p>
                                                 <p><span className="font-medium text-slate-700">Ano:</span> {artigo.anoartigo}</p>
-                                                <p><span className="font-medium text-slate-700">Periódico:</span> {artigo.periodico || 'N/A'}</p>
+                                                {/* <p><span className="font-medium text-slate-700">Periódico:</span> {artigo.periodico || 'N/A'}</p> */}
                                             </div>
                                         </Link>
                                     </li>
