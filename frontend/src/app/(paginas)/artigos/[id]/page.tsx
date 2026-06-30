@@ -5,8 +5,11 @@ import Link from "next/link";
 import { Artigo } from "@/core/artigos";
 import getArtigosPorPesquisador from "@/services/artigos";
 import { getMetricasPesquisador } from "@/services/pesquisadores";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { TrendingUp, Quote, Users, BookOpen, ArrowLeft } from "lucide-react"; // Ícones lucide-react e ArrowLeft para o botão voltar
+import { 
+    AreaChart, Area, PieChart, Pie, Cell, Legend, // Novos imports adicionados
+    XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid 
+} from 'recharts';
+import { TrendingUp, Quote, Users, BookOpen, ArrowLeft } from "lucide-react";
 
 // Paleta de Cores Qualis
 const coresQualis: Record<string, string> = {
@@ -23,11 +26,11 @@ const coresQualis: Record<string, string> = {
   'N/A': '#94a3b8' // Slate 400 (Padrão)
 };
 
-
 export default function ArtigosDashboard({ params }: { params: { id: string } }) {
     const [artigos, setArtigos] = useState<Artigo[]>([]);
     const [metricas, setMetricas] = useState<any>(null);
     const [dadosGrafico, setDadosGrafico] = useState<any[]>([]);
+    const [dadosQualis, setDadosQualis] = useState<any[]>([]); // Novo estado para o gráfico de rosca
     const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
@@ -41,8 +44,8 @@ export default function ArtigosDashboard({ params }: { params: { id: string } })
             setArtigos(artigosData);
             setMetricas(metricasData);
 
-            // Preparar dados para o Gráfico (agrupar artigos por ano)
             if (artigosData && artigosData.length > 0) {
+                // 1. Preparar dados para o Gráfico de Evolução (agrupar artigos por ano)
                 const contagemPorAno = artigosData.reduce((acc: any, artigo: Artigo) => {
                     acc[artigo.anoartigo] = (acc[artigo.anoartigo] || 0) + 1;
                     return acc;
@@ -51,9 +54,23 @@ export default function ArtigosDashboard({ params }: { params: { id: string } })
                 const arrayGrafico = Object.keys(contagemPorAno).map(ano => ({
                     ano: ano,
                     quantidade: contagemPorAno[ano]
-                })).sort((a, b) => Number(a.ano) - Number(b.ano)); // Ordena do mais antigo pro mais novo
+                })).sort((a, b) => Number(a.ano) - Number(b.ano));
 
                 setDadosGrafico(arrayGrafico);
+
+                // 2. Preparar dados para o Gráfico de Qualis (agrupar artigos por qualis)
+                const contagemQualis = artigosData.reduce((acc: any, artigo: Artigo) => {
+                    const qualis = artigo.qualis || 'N/A';
+                    acc[qualis] = (acc[qualis] || 0) + 1;
+                    return acc;
+                }, {});
+
+                const arrayQualis = Object.keys(contagemQualis).map(qualis => ({
+                    name: qualis,
+                    value: contagemQualis[qualis]
+                })).sort((a, b) => b.value - a.value); // Opcional: ordenar do maior pro menor
+
+                setDadosQualis(arrayQualis);
             }
             setCarregando(false);
         }
@@ -78,7 +95,6 @@ export default function ArtigosDashboard({ params }: { params: { id: string } })
         </div>
     );
 
-
     return (
         <div className="flex flex-col gap-8 py-8">
             {/* Cabeçalho do Dashboard */}
@@ -102,7 +118,7 @@ export default function ArtigosDashboard({ params }: { params: { id: string } })
                         textColor="text-sky-800"
                     />
                     <MetricCard
-                        icon={Users} // Mudei para Users, pois i10 index é sobre coautoria ou impactos
+                        icon={Users}
                         title="Índice i10"
                         value={metricas.i10_index}
                         bgColor="bg-emerald-50"
@@ -130,33 +146,88 @@ export default function ArtigosDashboard({ params }: { params: { id: string } })
                 <p className="text-center text-lg text-slate-600 italic">Métricas do OpenAlex indisponíveis para este pesquisador.</p>
             )}
 
-            {/* Gráfico de Produções por Ano */}
-            {dadosGrafico.length > 0 && (
-                <div className="bg-white p-6 rounded-xl shadow-md h-96 border border-slate-200">
-                    <h2 className="text-2xl font-bold mb-4 text-slate-800">Produções por Ano</h2>
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                            data={dadosGrafico}
-                            margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
-                        >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /> {/* Linhas de grade suaves */}
-                            <XAxis dataKey="ano" stroke="#64748b" /> {/* Cor do texto do eixo X */}
-                            <YAxis allowDecimals={false} stroke="#64748b" /> {/* Cor do texto do eixo Y */}
-                            <Tooltip
-                                cursor={{ fill: 'transparent' }} // Remove o cursor padrão de fundo
-                                contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px', color: 'white' }}
-                                itemStyle={{ color: 'white' }}
-                                labelStyle={{ color: '#94a3b8' }}
-                            />
-                            <Bar dataKey="quantidade" fill="#0ea5e9" radius={[4, 4, 0, 0]} name="Artigos" />
-                        </BarChart>
-                    </ResponsiveContainer>
+            {/* Secção de Gráficos de Visualização de Dados */}
+            {(dadosGrafico.length > 0 || dadosQualis.length > 0) && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    {/* Gráfico 1: Evolução Histórica (AreaChart) */}
+                    <div className="bg-white p-6 rounded-xl shadow-md h-96 border border-slate-200 flex flex-col">
+                        <h2 className="text-2xl font-bold mb-4 text-slate-800">Evolução Histórica</h2>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart
+                                data={dadosGrafico}
+                                margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
+                            >
+                                <defs>
+                                    <linearGradient id="colorQuantidade" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.8}/>
+                                        <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                                <XAxis dataKey="ano" stroke="#64748b" />
+                                <YAxis allowDecimals={false} stroke="#64748b" />
+                                <Tooltip
+                                    cursor={{ stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }}
+                                    contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px', color: 'white' }}
+                                    itemStyle={{ color: 'white' }}
+                                    labelStyle={{ color: '#94a3b8' }}
+                                />
+                                <Area 
+                                    type="monotone" 
+                                    dataKey="quantidade" 
+                                    stroke="#0ea5e9" 
+                                    strokeWidth={3}
+                                    fillOpacity={1} 
+                                    fill="url(#colorQuantidade)" 
+                                    name="Artigos" 
+                                />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+
+                    {/* Gráfico 2: Distribuição por Qualis (PieChart/Donut) */}
+                    <div className="bg-white p-6 rounded-xl shadow-md h-96 border border-slate-200 flex flex-col">
+                        <h2 className="text-2xl font-bold mb-4 text-slate-800">Qualidade (Distribuição Qualis)</h2>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
+                                <Pie
+                                    data={dadosQualis}
+                                    cx="50%"
+                                    cy="50%"
+                                    innerRadius={60}
+                                    outerRadius={90}
+                                    paddingAngle={3}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    stroke="none"
+                                >
+                                    {dadosQualis.map((entry, index) => (
+                                        <Cell 
+                                            key={`cell-${index}`} 
+                                            fill={coresQualis[entry.name] || coresQualis['N/A']} 
+                                        />
+                                    ))}
+                                </Pie>
+                                <Tooltip 
+                                    contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px', color: 'white' }}
+                                    itemStyle={{ color: 'white' }}
+                                />
+                                <Legend 
+                                    verticalAlign="bottom" 
+                                    height={36} 
+                                    iconType="circle"
+                                />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </div>
+
                 </div>
             )}
 
             {/* Lista de Artigos */}
             <h2 className="text-3xl font-bold mt-4 text-slate-800">Artigos Indexados no Banco</h2>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-6"> {/* Grid responsivo para a lista de artigos */}
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {artigos.map((artigo: Artigo) => (
                     <li
                         key={artigo.producoes_id}
