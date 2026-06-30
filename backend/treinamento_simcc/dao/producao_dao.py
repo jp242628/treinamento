@@ -221,7 +221,7 @@ def buscar_por_semantica(termo_busca, limite=10):
 
     except Exception as e:
         # TENTATIVA 2 (FALLBACK): A IA falhou! Caindo para a Busca Lexical (tsvector)
-        print(f"⚠️ Aviso: IA falhou ({e}). Iniciando busca de emergência (Lexical)...")
+        print(f"Aviso: IA falhou ({e}). Iniciando busca de emergência (Lexical)...")
         
         # Usamos o plainto_tsquery para transformar o texto do usuário em formato de busca do Postgres
         query_fallback = """
