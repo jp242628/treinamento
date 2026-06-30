@@ -1,23 +1,17 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import Cabecalho from "../Cabecalho";
-import Menu from "../Menu";
+import Navbar from "../Navbar";
 
 export default interface PaginaProps {
     children: React.ReactNode;
 }
 
-export default function Pagina({ children }: any) {
+export default function Pagina({ children }: PaginaProps) {
     return (
-        <div className="flex flex-col h-screen overflow-hidden">
-            <Cabecalho />
-
-            <div className="flex overflow-hidden">
-                <Menu />
-                <main className="flex-1 p-7  overflow-y-scroll">
-                    {children}
-                </main>
-            </div>
+        <div className="min-h-screen bg-slate-50 text-slate-800">
+            <Navbar />
+            <main className="max-w-7xl mx-auto p-6">
+                {children}
+            </main>
         </div>
     );
 }

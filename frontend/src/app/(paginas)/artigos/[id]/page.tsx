@@ -6,6 +6,23 @@ import { Artigo } from "@/core/artigos";
 import getArtigosPorPesquisador from "@/services/artigos";
 import { getMetricasPesquisador } from "@/services/pesquisadores";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { TrendingUp, Quote, Users, BookOpen, ArrowLeft } from "lucide-react"; // Ícones lucide-react e ArrowLeft para o botão voltar
+
+// Paleta de Cores Qualis
+const coresQualis: Record<string, string> = {
+  'A1': '#006B3F', // Verde escuro
+  'A2': '#8CB82B', // Verde claro
+  'A3': '#A1C07A', // Verde pálido
+  'A4': '#B8C2A6', // Verde acinzentado
+  'B1': '#E96B26', // Laranja escuro
+  'B2': '#F08F22', // Laranja
+  'B3': '#F3B47F', // Laranja claro
+  'B4': '#F2A893', // Pêssego
+  'C':  '#E32322', // Vermelho
+  'SQ': '#60191B', // Vinho/Bordô
+  'N/A': '#94a3b8' // Slate 400 (Padrão)
+};
+
 
 export default function ArtigosDashboard({ params }: { params: { id: string } }) {
     const [artigos, setArtigos] = useState<Artigo[]>([]);
@@ -43,51 +60,94 @@ export default function ArtigosDashboard({ params }: { params: { id: string } })
         carregarTudo();
     }, [params.id]);
 
-    if (carregando) return <p className="p-8 text-xl">A construir o dashboard...</p>;
+    if (carregando) return <p className="p-8 text-xl text-slate-600">A construir o dashboard...</p>;
+
+    // Card de métrica
+    const MetricCard = ({ icon: Icon, title, value, bgColor, borderColor, textColor }: {
+        icon: React.ElementType;
+        title: string;
+        value: string | number;
+        bgColor: string;
+        borderColor: string;
+        textColor: string;
+    }) => (
+        <div className={`${bgColor} p-4 rounded-xl shadow-sm text-center border-b-4 ${borderColor} flex flex-col items-center justify-center space-y-2`}>
+            <Icon className={`h-8 w-8 ${textColor}`} />
+            <p className={`text-sm ${textColor} font-semibold uppercase`}>{title}</p>
+            <p className={`text-3xl font-black ${textColor}`}>{value}</p>
+        </div>
+    );
+
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex justify-between items-center bg-slate-800 text-white p-4 rounded-md">
-                <h1 className="text-2xl font-bold">Dashboard do Pesquisador</h1>
-                <Link href="/pesquisadores" className="bg-sky-500 px-4 py-2 rounded-md hover:bg-sky-600">
-                    Voltar
+        <div className="flex flex-col gap-8 py-8">
+            {/* Cabeçalho do Dashboard */}
+            <div className="flex justify-between items-center bg-slate-800 text-white p-4 rounded-xl shadow-lg">
+                <h1 className="text-3xl font-bold">Dashboard do Pesquisador</h1>
+                <Link href="/pesquisadores" className="bg-sky-500 hover:bg-sky-600 transition-colors px-5 py-2 rounded-lg flex items-center space-x-2 font-semibold">
+                    <ArrowLeft className="h-5 w-5" />
+                    <span>Voltar</span>
                 </Link>
             </div>
 
             {/* Cartões de Métricas (OpenAlex) */}
             {metricas ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-blue-100 p-4 rounded-md shadow text-center border-b-4 border-blue-500">
-                        <p className="text-sm text-blue-800 font-bold uppercase">Índice H</p>
-                        <p className="text-3xl font-black text-blue-900">{metricas.h_index}</p>
-                    </div>
-                    <div className="bg-green-100 p-4 rounded-md shadow text-center border-b-4 border-green-500">
-                        <p className="text-sm text-green-800 font-bold uppercase">Índice i10</p>
-                        <p className="text-3xl font-black text-green-900">{metricas.i10_index}</p>
-                    </div>
-                    <div className="bg-purple-100 p-4 rounded-md shadow text-center border-b-4 border-purple-500">
-                        <p className="text-sm text-purple-800 font-bold uppercase">Citações Globais</p>
-                        <p className="text-3xl font-black text-purple-900">{metricas.total_citacoes}</p>
-                    </div>
-                    <div className="bg-orange-100 p-4 rounded-md shadow text-center border-b-4 border-orange-500">
-                        <p className="text-sm text-orange-800 font-bold uppercase">Trabalhos (OpenAlex)</p>
-                        <p className="text-3xl font-black text-orange-900">{metricas.total_trabalhos}</p>
-                    </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <MetricCard
+                        icon={TrendingUp}
+                        title="Índice H"
+                        value={metricas.h_index}
+                        bgColor="bg-sky-50"
+                        borderColor="border-sky-500"
+                        textColor="text-sky-800"
+                    />
+                    <MetricCard
+                        icon={Users} // Mudei para Users, pois i10 index é sobre coautoria ou impactos
+                        title="Índice i10"
+                        value={metricas.i10_index}
+                        bgColor="bg-emerald-50"
+                        borderColor="border-emerald-500"
+                        textColor="text-emerald-800"
+                    />
+                    <MetricCard
+                        icon={Quote}
+                        title="Citações Globais"
+                        value={metricas.total_citacoes}
+                        bgColor="bg-purple-50"
+                        borderColor="border-purple-500"
+                        textColor="text-purple-800"
+                    />
+                    <MetricCard
+                        icon={BookOpen}
+                        title="Trabalhos (OpenAlex)"
+                        value={metricas.total_trabalhos}
+                        bgColor="bg-amber-50"
+                        borderColor="border-amber-500"
+                        textColor="text-amber-800"
+                    />
                 </div>
             ) : (
-                <p className="text-sm text-gray-500 italic">Métricas do OpenAlex indisponíveis para este pesquisador.</p>
+                <p className="text-center text-lg text-slate-600 italic">Métricas do OpenAlex indisponíveis para este pesquisador.</p>
             )}
 
             {/* Gráfico de Produções por Ano */}
             {dadosGrafico.length > 0 && (
-                <div className="bg-white p-6 rounded-md shadow-md h-80 border border-gray-200">
-                    <h2 className="text-xl font-bold mb-4 text-slate-700">Produções por Ano</h2>
+                <div className="bg-white p-6 rounded-xl shadow-md h-96 border border-slate-200">
+                    <h2 className="text-2xl font-bold mb-4 text-slate-800">Produções por Ano</h2>
                     <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={dadosGrafico}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="ano" />
-                            <YAxis allowDecimals={false} />
-                            <Tooltip cursor={{fill: 'transparent'}} />
+                        <BarChart
+                            data={dadosGrafico}
+                            margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
+                        >
+                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /> {/* Linhas de grade suaves */}
+                            <XAxis dataKey="ano" stroke="#64748b" /> {/* Cor do texto do eixo X */}
+                            <YAxis allowDecimals={false} stroke="#64748b" /> {/* Cor do texto do eixo Y */}
+                            <Tooltip
+                                cursor={{ fill: 'transparent' }} // Remove o cursor padrão de fundo
+                                contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px', color: 'white' }}
+                                itemStyle={{ color: 'white' }}
+                                labelStyle={{ color: '#94a3b8' }}
+                            />
                             <Bar dataKey="quantidade" fill="#0ea5e9" radius={[4, 4, 0, 0]} name="Artigos" />
                         </BarChart>
                     </ResponsiveContainer>
@@ -95,16 +155,22 @@ export default function ArtigosDashboard({ params }: { params: { id: string } })
             )}
 
             {/* Lista de Artigos */}
-            <h2 className="text-2xl font-bold mt-4 text-[#153050]">Artigos Indexados no Banco</h2>
-            <ul className="grid grid-cols-1 gap-4">
+            <h2 className="text-3xl font-bold mt-4 text-slate-800">Artigos Indexados no Banco</h2>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-6"> {/* Grid responsivo para a lista de artigos */}
                 {artigos.map((artigo: Artigo) => (
-                    <li key={artigo.producoes_id} className="bg-slate-100 border-l-4 border-slate-500 p-4 rounded-md shadow-sm">
-                        <p className="text-lg font-medium text-slate-800">{artigo.nomeartigo}</p>
-                        <div className="flex gap-6 text-sm text-slate-600 mt-2">
-                            <p><span className="font-semibold">Qualis:</span> {artigo.qualis || 'N/A'}</p>
-                            <p><span className="font-semibold">Ano:</span> {artigo.anoartigo}</p>
-                            <p><span className="font-semibold">ISSN:</span> {artigo.issn}</p>
-                        </div>
+                    <li
+                        key={artigo.producoes_id}
+                        className="bg-white border-l-8 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3"
+                        style={{ borderLeftColor: coresQualis[artigo.qualis as keyof typeof coresQualis] || coresQualis['N/A'] }}
+                    >
+                        <Link href={`/artigos/${artigo.producoes_id}`} className="block">
+                            <h3 className="text-xl font-semibold text-slate-900 leading-tight">{artigo.nomeartigo}</h3>
+                            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600 mt-2">
+                                <p><span className="font-medium text-slate-700">Qualis:</span> {artigo.qualis || 'N/A'}</p>
+                                <p><span className="font-medium text-slate-700">Ano:</span> {artigo.anoartigo}</p>
+                                <p><span className="font-medium text-slate-700">Periódico:</span> {artigo.periodico || 'N/A'}</p>
+                            </div>
+                        </Link>
                     </li>
                 ))}
             </ul>
