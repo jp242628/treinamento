@@ -194,7 +194,7 @@ export default function Home() {
                                         className={`bg-white border-l-8 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3`}
                                         style={{ borderLeftColor: coresQualis[artigo.qualis as keyof typeof coresQualis] || coresQualis['N/A'] }} // Aplica a cor do Qualis
                                     >
-                                        <Link href={`/artigos/${artigo.producoes_id}`} className="block">
+                                        <Link href={`/producao/${artigo.producoes_id}`} className="block">
                                             <div className="flex justify-between items-start mb-2">
                                                 <h3 className="text-xl font-semibold text-slate-900 leading-tight pr-4">{artigo.nomeartigo}</h3>
                                                 {usandoIA && artigo.similaridade !== undefined && (

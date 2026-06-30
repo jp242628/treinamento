@@ -234,7 +234,7 @@ export default function ArtigosDashboard({ params }: { params: { id: string } })
                         className="bg-white border-l-8 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3"
                         style={{ borderLeftColor: coresQualis[artigo.qualis as keyof typeof coresQualis] || coresQualis['N/A'] }}
                     >
-                        <Link href={`/artigos/${artigo.producoes_id}`} className="block">
+                        <Link href={`/producao/${artigo.producoes_id}`} className="block">
                             <h3 className="text-xl font-semibold text-slate-900 leading-tight">{artigo.nomeartigo}</h3>
                             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600 mt-2">
                                 <p><span className="font-medium text-slate-700">Qualis:</span> {artigo.qualis || 'N/A'}</p>
